@@ -5,16 +5,19 @@
 :root {
   color-scheme: light;
   --background: #fbfaf8;
+  --surface: #efece6;
   --foreground: #1a1a1a;
   --muted: #5e5b57;
   --line: #a3a09b;
   --accent: #ff8148;
+  --accent-soft: #ffb694;
   --accent-text: #b8410e;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
   --background: #171717;
+  --surface: #242322;
   --foreground: #f7f6f4;
   --muted: #b5b2ac;
   --line: #a3a09b;
@@ -22,22 +25,133 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-corben), serif;
+  --font-primary: var(--font-cormorant), serif;
+  --font-secondary: var(--font-plex), sans-serif;
+  /* The experience section: company names, text, dates. */
+  --font-jakarta: var(--font-plus-jakarta), sans-serif;
+  --font-inter: var(--font-inter-sans), sans-serif;
+  --font-mono: var(--font-jetbrains), monospace;
+  --default-font-family: var(--font-cormorant), serif;
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-accent-text: var(--accent-text);
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
+  /* The size of any text that does not set its own. Same as text-sm. */
+  font-size: 0.875rem;
+  /* Cormorant is very light at 400, so 500 is the base weight. */
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 :focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: 4px;
+}
+
+/*
+ * The experience timeline. Each job plays once, on its own clock, when job-list.tsx marks it as in view:
+ * its logo comes out of a blur, the text follows, and the line draws down to the next one.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-entrance] :is(.job-tile, .job-text, .job-line) {
+    animation: 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--entrance-delay, 0ms) backwards;
+  }
+
+  /* Paused before it starts, which holds the first frame. */
+  [data-entrance="waiting"] :is(.job-tile, .job-text, .job-line) {
+    animation-play-state: paused;
+  }
+
+  [data-entrance] .job-tile {
+    animation-name: blur-in;
+  }
+
+  [data-entrance] .job-text {
+    animation-name: blur-in;
+    animation-delay: calc(var(--entrance-delay, 0ms) + 120ms);
+  }
+
+  [data-entrance] .job-line {
+    animation-name: job-draw;
+    animation-duration: 1000ms;
+    animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
+    animation-delay: calc(var(--entrance-delay, 0ms) + 250ms);
+  }
+}
+
+@keyframes job-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/*
+ * The chat. Its first bubbles come out of a blur when use-entrance.ts marks them as in view. Everything after
+ * that uses .chat-in, which plays as soon as it is added: replies, each of their words, and the next question.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .chat-in,
+  .chat > [data-entrance] {
+    animation: blur-in 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--entrance-delay, 0ms) backwards;
+  }
+
+  .chat > [data-entrance="waiting"] {
+    animation-play-state: paused;
+  }
+
+  /* A light passing over the word while the visitor waits. */
+  .chat-shimmer {
+    background: linear-gradient(100deg, var(--line) 35%, var(--foreground) 50%, var(--line) 65%) 100% 0 / 250% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: chat-shimmer 1400ms linear infinite;
+  }
+}
+
+/* Where the visitor writes. A faint tint of the bubble it becomes once sent. */
+.chat-composer {
+  background: color-mix(in srgb, var(--accent) 9%, var(--background));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  transition:
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.chat-composer:hover {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.chat-composer:has([name]:focus) {
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* Shared by the chat and the experience timeline. */
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(8px);
+  }
+}
+
+@keyframes chat-shimmer {
+  to {
+    background-position: 0 0;
+  }
 }

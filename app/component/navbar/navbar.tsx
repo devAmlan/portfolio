@@ -12,10 +12,12 @@ export default function Navbar() {
       </Link>
 
       <div className="flex items-center gap-4 sm:gap-7">
-        <nav aria-label="Main" className="flex gap-4 text-sm text-muted sm:gap-7 sm:text-base">
+        <nav aria-label="Main" className="flex gap-4 font-secondary text-sm font-normal text-muted sm:gap-7">
           {navLinks.map(({ label, href }) => (
-            <a key={href} href={href} className="py-2 transition-colors hover:text-foreground">
-              {label}
+            <a key={href} href={href} className="group py-2 transition-colors hover:text-foreground">
+              <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-[length:100%_1px] motion-reduce:transition-none">
+                {label}
+              </span>
             </a>
           ))}
         </nav>
