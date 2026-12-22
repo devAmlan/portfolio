@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, IBM_Plex_Sans, Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import MotionSettings from "./component/motion-settings";
 import { site } from "./content";
 import "./index.css";
 
@@ -34,6 +35,13 @@ const themeScript = `try {
   if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
 } catch (e) {}`;
 
+// Entrances start hidden in the HTML, so without JavaScript they have to be shown.
+const noScriptStyle = `[style*="opacity:0"], [style*="scaleY(0)"] {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -43,8 +51,13 @@ export default function RootLayout({
     <html lang="en" data-theme="dark" data-scroll-behavior="smooth" className={fonts} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <noscript>
+          <style dangerouslySetInnerHTML={{ __html: noScriptStyle }} />
+        </noscript>
       </head>
-      <body>{children}</body>
+      <body>
+        <MotionSettings>{children}</MotionSettings>
+      </body>
     </html>
   );
 }

@@ -25,8 +25,7 @@ export const site = {
     "https://ditherui.dev": { src: "/logos/dither-ui.svg", width: 16, height: 16 }, // 8 x 8
   } as Record<string, { src: string; width: number; height: number; legs?: string; stays?: boolean }>,
   githubUrl: "https://github.com/devAmlan",
-  // TODO: replace with your public email address
-  email: "hello@example.com",
+  email: "amlandeveloper22@gmail.com",
   resumeUrl: "https://drive.google.com/file/d/1Vj28xBpoHzHUnbEbZMsDqGMmgLNxVv9y/view",
 };
 

@@ -1,4 +1,6 @@
+import * as motion from "motion/react-client";
 import { site } from "../../content";
+import DitherHands from "./dither-hands";
 import LogoPop from "./logo-pop";
 import LogoWord from "./logo-word";
 
@@ -9,9 +11,11 @@ const links = [
 ];
 
 // A one-time entrance on page load: each block fades up out of a slight blur, one after another.
-// @starting-style runs it on first paint, before JavaScript; browsers without it show the content as is.
-const enter =
-  "transition-[opacity,translate,filter] duration-[900ms] ease-[cubic-bezier(0.19,1,0.22,1)] starting:opacity-0 motion-safe:starting:translate-y-3 motion-safe:starting:blur-[3px]";
+const enter = (delay = 0, from: { y?: number; scale?: number } = { y: 12 }) => ({
+  initial: { opacity: 0, filter: "blur(3px)", ...from },
+  animate: { opacity: 1, filter: "blur(0px)", y: 0, scale: 1, transitionEnd: { filter: "none" } },
+  transition: { duration: 0.9, ease: [0.19, 1, 0.22, 1] as const, delay },
+});
 
 const underline = "underline decoration-1 underline-offset-[5px] transition-colors";
 
@@ -50,26 +54,25 @@ function withLinks(paragraph: string) {
 export default function Hero() {
   return (
     <section className="pt-12 pb-24 sm:pt-16 sm:pb-32">
-      {/* Holds the space for the image animation. Put it inside, sized to fill (absolute inset-0). */}
-      <div
-        className={`relative aspect-[960/273] w-full overflow-hidden bg-foreground/5 ${enter} motion-safe:starting:translate-y-0 motion-safe:starting:scale-[0.985]`}
-      />
+      <motion.div {...enter(0, { scale: 0.985 })} className="relative aspect-[960/273] w-full overflow-hidden bg-surface">
+        <DitherHands />
+      </motion.div>
 
-      <h1 className={`mt-8 text-2xl leading-tight font-semibold delay-[120ms] sm:mt-10 sm:text-3xl ${enter}`}>
+      <motion.h1 {...enter(0.12)} className="mt-8 text-2xl leading-tight font-semibold sm:mt-10 sm:text-3xl">
         {site.name}
-      </h1>
+      </motion.h1>
 
       <div className="mt-3 max-w-[84ch] space-y-5 font-secondary text-pretty leading-normal font-normal sm:mt-4">
-        <p className={`delay-[200ms] ${enter}`}>{site.headline}</p>
-        <p className={`delay-[280ms] ${enter}`}>{site.intro}</p>
+        <motion.p {...enter(0.2)}>{site.headline}</motion.p>
+        <motion.p {...enter(0.28)}>{site.intro}</motion.p>
         {site.about.map((paragraph, i) => (
-          <p key={paragraph} className={enter} style={{ transitionDelay: `${360 + i * 80}ms` }}>
+          <motion.p key={paragraph} {...enter(0.36 + i * 0.08)}>
             {withLinks(paragraph)}
-          </p>
+          </motion.p>
         ))}
       </div>
 
-      <p className={`mt-8 font-secondary font-normal text-muted delay-[520ms] ${enter}`}>
+      <motion.p {...enter(0.52)} className="mt-8 font-secondary font-normal text-muted">
         {links.map(({ label, href, external }, i) => (
           <span key={label}>
             {i > 0 && ", "}
@@ -82,7 +85,7 @@ export default function Hero() {
             </a>
           </span>
         ))}
-      </p>
+      </motion.p>
     </section>
   );
 }

@@ -1,9 +1,10 @@
 "use client";
 
 import { ArrowUp, CircleAlert, Loader } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { motion, steps, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { site } from "../../content";
-import { useEntrance } from "../use-entrance";
+import { blurIn, blurInView } from "../motion-presets";
 import { isEmail } from "./is-email";
 import { useTypedExamples } from "./use-typed-examples";
 
@@ -12,8 +13,9 @@ type Step = "email" | "name" | "message" | "done";
 type Status = "asking" | "thinking" | "sending" | "sent" | "failed";
 
 const THOUGHT_MS = 1800; // how long each line shows while the visitor waits
-const WORD_MS = 45; // between the words of a bubble
-const WORDS_MAX_MS = 700; // however long the text is
+const WORD = 0.045; // seconds between the words of a bubble
+const WORDS_MAX = 0.7; // however long the text is
+const FIRST = 0.35; // seconds between the bubbles that are there from the start
 
 /** What the visitor reads while they wait, in order. Made from what they have just told us. */
 const thoughts = {
@@ -65,7 +67,6 @@ async function sendLead(lead: { name: string; email: string; message: string; we
   }
 }
 
-const delay = (ms: number) => ({ "--entrance-delay": `${ms}ms` }) as CSSProperties;
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const theirs =
@@ -81,13 +82,13 @@ function Words({ children: text }: { children: string }) {
     i % 2 ? (
       part
     ) : (
-      <span
+      <motion.span
         key={i}
-        className="chat-in inline-block"
-        style={delay(150 + (i / 2) * Math.min(WORD_MS, (WORDS_MAX_MS * 2) / parts.length))}
+        {...blurIn({ delay: 0.15 + (i / 2) * Math.min(WORD, (WORDS_MAX * 2) / parts.length) })}
+        className="inline-block"
       >
         {part}
-      </span>
+      </motion.span>
     ),
   );
 }
@@ -95,25 +96,25 @@ function Words({ children: text }: { children: string }) {
 /** Anything passed as children follows the last word. */
 function Reply({ text, children }: { text: string; children?: ReactNode }) {
   return (
-    <p className={`chat-in mt-4 ${theirs}`}>
+    <motion.p {...blurIn()} className={`mt-4 ${theirs}`}>
       <Words>{text}</Words>
       {children && (
         <>
           {" "}
-          <span className="chat-in inline-block" style={delay(150 + text.split(" ").length * WORD_MS)}>
+          <motion.span {...blurIn({ delay: 0.15 + text.split(" ").length * WORD })} className="inline-block">
             {children}
-          </span>
+          </motion.span>
         </>
       )}
-    </p>
+    </motion.p>
   );
 }
 
 function Answer({ children }: { children: string }) {
   return (
-    <p className={`chat-in mt-6 px-4 py-2.5 wrap-anywhere whitespace-pre-wrap ${mine}`}>
+    <motion.p {...blurIn()} className={`mt-6 px-4 py-2.5 wrap-anywhere whitespace-pre-wrap ${mine}`}>
       <Words>{children}</Words>
-    </p>
+    </motion.p>
   );
 }
 
@@ -121,6 +122,7 @@ function Answer({ children }: { children: string }) {
 function Waiting({ lines }: { lines: string[] }) {
   const [shown, setShown] = useState(0);
   const isLast = shown >= lines.length - 1;
+  const isStill = useReducedMotion();
 
   useEffect(() => {
     if (isLast) return;
@@ -129,13 +131,27 @@ function Waiting({ lines }: { lines: string[] }) {
   }, [shown, isLast]);
 
   return (
-    <div className="chat-in mt-4 flex w-fit items-center gap-2.5 py-2.5 text-muted">
-      <Loader aria-hidden className="size-4 shrink-0 motion-safe:animate-[spin_1s_steps(8)_infinite]" />
+    <motion.div {...blurIn()} className="mt-4 flex w-fit items-center gap-2.5 py-2.5 text-muted">
+      <motion.span
+        aria-hidden
+        animate={isStill ? undefined : { rotate: 360 }}
+        transition={{ duration: 1, ease: steps(8), repeat: Infinity }}
+        className="shrink-0"
+      >
+        <Loader className="size-4" />
+      </motion.span>
       {/* The key makes each line a new element, so it comes out of its own blur. */}
-      <p key={shown} className="chat-in wrap-anywhere">
-        <span className="chat-shimmer">{lines[shown]}</span>
-      </p>
-    </div>
+      <motion.p key={shown} {...blurIn()} className="wrap-anywhere">
+        {/* A light passing over the words. */}
+        <motion.span
+          className={isStill ? "" : "chat-shimmer"}
+          animate={isStill ? undefined : { backgroundPosition: ["100% 0%", "0% 0%"] }}
+          transition={{ duration: 1.4, ease: "linear", repeat: Infinity }}
+        >
+          {lines[shown]}
+        </motion.span>
+      </motion.p>
+    </motion.div>
   );
 }
 
@@ -156,6 +172,11 @@ function Question({ name, label, maxLength, value, onChange, onSubmit, after }: 
   const [problem, setProblem] = useState("");
   const placeholder = useTypedExamples(EXAMPLES[name], !value);
   const isReply = after !== undefined;
+  // Set once, so that typing does not change it. The first question already has a value if the visitor came back to it.
+  const [entrance] = useState(() => {
+    if (after !== undefined) return blurIn({ delay: 0.25 + after.split(" ").length * WORD });
+    return value ? blurIn() : blurInView({ delay: FIRST * 2 });
+  });
 
   useEffect(() => {
     // Only if the visitor has not gone somewhere else on the page in the meantime.
@@ -203,12 +224,12 @@ function Question({ name, label, maxLength, value, onChange, onSubmit, after }: 
   };
 
   return (
-    <form
+    <motion.form
+      {...entrance}
       ref={form}
       onSubmit={submit}
       noValidate // The chat says what is wrong itself, in place of the browser's own popup.
-      className={`mt-6 ${isReply ? "chat-in" : ""}`}
-      style={isReply ? delay(250 + after.split(" ").length * WORD_MS) : undefined}
+      className="mt-6"
     >
       <div
         ref={bubble}
@@ -237,18 +258,17 @@ function Question({ name, label, maxLength, value, onChange, onSubmit, after }: 
       </div>
       <p id={`${name}-problem`} role="alert" className="text-xs text-accent-text not-empty:mt-2">
         {problem && (
-          <span className="chat-in flex items-center justify-end gap-1.5">
+          <motion.span {...blurIn()} className="flex items-center justify-end gap-1.5">
             <CircleAlert aria-hidden className="size-3.5 shrink-0" />
             {problem}
-          </span>
+          </motion.span>
         )}
       </p>
-    </form>
+    </motion.form>
   );
 }
 
 export default function Chat() {
-  const chat = useEntrance<HTMLDivElement>(350);
   const trap = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<Step>("email");
   const [status, setStatus] = useState<Status>("asking");
@@ -303,12 +323,14 @@ export default function Chat() {
   const draft = `mailto:${site.email}?subject=${encodeURIComponent("Hello from your portfolio")}&body=${encodeURIComponent(message)}`;
 
   return (
-    <div ref={chat} className="chat mt-8 font-secondary text-sm leading-normal font-normal sm:mt-10">
-      <p className={theirs}>I’m currently open for new projects.</p>
-      <p className={`mt-1.5 ${theirs}`}>
+    <div className="mt-8 font-secondary text-sm leading-normal font-normal sm:mt-10">
+      <motion.p {...blurInView()} className={theirs}>
+        I’m currently open for new projects.
+      </motion.p>
+      <motion.p {...blurInView({ delay: FIRST })} className={`mt-1.5 ${theirs}`}>
         Just leave me a message if you have one in mind.{" "}
         <span className="text-muted">Your details are only used to reply to you.</span>
-      </p>
+      </motion.p>
 
       {step === "email" && (
         <Question

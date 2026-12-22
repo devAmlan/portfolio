@@ -1,3 +1,4 @@
+import Contributions from "./component/contributions/contributions";
 import Experience from "./component/experience/experience";
 import Footer from "./component/footer/footer";
 import Hero from "./component/hero/hero";
@@ -13,6 +14,7 @@ export default function Home() {
         <main>
           <Hero />
           <Projects />
+          <Contributions />
           <Experience />
           <Message />
         </main>
