@@ -1,10 +1,46 @@
 import type { Metadata } from "next";
-import "./globals.css";
+import { Cormorant_Garamond, IBM_Plex_Sans, Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import MotionSettings from "./component/motion-settings";
+import { site } from "./content";
+import "./index.css";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const plex = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-plex",
+  display: "swap",
+});
+
+// The experience section's own set: company names, text, dates.
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-plus-jakarta", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter-sans", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+
+const fonts = [cormorant, plex, jakarta, inter, jetbrains].map((font) => font.variable).join(" ");
 
 export const metadata: Metadata = {
-  title: "System Status: Pending",
-  description: "Portfolio Update v2.0 Beta",
+  title: `${site.name} | ${site.role}`,
+  description: site.intro,
 };
+
+// Dark is the default. Runs before first paint so a saved light theme never flashes.
+const themeScript = `try {
+  if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+} catch (e) {}`;
+
+// Entrances start hidden in the HTML, so without JavaScript they have to be shown.
+const noScriptStyle = `[style*="opacity:0"], [style*="scaleY(0)"] {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}`;
 
 export default function RootLayout({
   children,
@@ -12,16 +48,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" className={fonts} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400&display=swap"
-          rel="stylesheet"
-        /> */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <noscript>
+          <style dangerouslySetInnerHTML={{ __html: noScriptStyle }} />
+        </noscript>
       </head>
-      <body>{children}</body>
+      <body>
+        <MotionSettings>{children}</MotionSettings>
+      </body>
     </html>
   );
 }

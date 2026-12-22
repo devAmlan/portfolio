@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "claude-animation-skills-zach-d-films": {
+      "version": "1.0.0",
+      "installedAt": "2026-12-17T04:35:07.701Z",
+      "platform": "claude-code",
+      "contentHash": "b0ec4961829ffb5f8d20cc8052d97986b3fad98a96806ed75ce37d9d150bc352"
+    }
+  }
+}

@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --background: #fbfaf8;
+  --surface: #efece6;
+  --foreground: #1a1a1a;
+  --muted: #5e5b57;
+  --line: #a3a09b;
+  --accent: #ff8148;
+  --accent-soft: #ffb694;
+  --accent-text: #b8410e;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #171717;
+  --surface: #242322;
+  --foreground: #f7f6f4;
+  --muted: #b5b2ac;
+  --line: #a3a09b;
+  --accent-text: #ff8148;
+}
+
+@theme inline {
+  --font-primary: var(--font-cormorant), serif;
+  --font-secondary: var(--font-plex), sans-serif;
+  /* The experience section: company names, text, dates. */
+  --font-jakarta: var(--font-plus-jakarta), sans-serif;
+  --font-inter: var(--font-inter-sans), sans-serif;
+  --font-mono: var(--font-jetbrains), monospace;
+  --default-font-family: var(--font-cormorant), serif;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  /* The size of any text that does not set its own. Same as text-sm. */
+  font-size: 0.875rem;
+  /* Cormorant is very light at 400, so 500 is the base weight. */
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 4px;
+}
+
+/* The word shown while the visitor waits. chat.tsx moves the light across it. */
+.chat-shimmer {
+  background: linear-gradient(100deg, var(--line) 35%, var(--foreground) 50%, var(--line) 65%) 100% 0 / 250% 100%;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Where the visitor writes. A faint tint of the bubble it becomes once sent. */
+.chat-composer {
+  background: color-mix(in srgb, var(--accent) 9%, var(--background));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  transition:
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.chat-composer:hover {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.chat-composer:has([name]:focus) {
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
